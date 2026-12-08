@@ -36,11 +36,13 @@ After modifying C# scripts, verify:
 ```
 Game.Data → Sonity        — Assets/Scripts/Data: ScriptableObjects, enums, plain data
 Game.Library (no deps)   — Assets/Scripts/Library: random, math/vector helpers, debug shapes, editor tools
-Game.Runtime → Game.Data, Game.Library, UniTask, R3, Sonity
+Game.Input → InputSystem  — Assets/Scripts/Input: generated InputSystem_Actions wrapper (do not edit by hand)
+Game.Runtime → Game.Data, Game.Library, Game.Input, InputSystem, UniTask, R3, Sonity
 Game.UI → Game.Runtime, Game.Data, UGUI, TextMeshPro, UniTask, R3
+Assembly-CSharp-Editor    — Assets/Scripts/Editor: editor tools (menu `Tools/Pirate/...`)
 ```
 
-Lower-level assemblies must never reference higher-level ones.
+Lower-level assemblies must never reference higher-level ones. `Game.Runtime` cannot see `Game.UI`; UI receives runtime managers through `[SerializeField]` on `UIManager`.
 
 ## Architecture
 
@@ -48,9 +50,11 @@ Lower-level assemblies must never reference higher-level ones.
 
 `ManagerController` (`[DefaultExecutionOrder(-1)]`, `Awake`) is the single bootstrap entry point. It calls each manager's `Construct()` in dependency order, then invokes the `_ui` UnityEvent:
 
-`TimeManager → UpdateManager → SoundManager → VfxManager → UI`
+`TimeManager → UpdateManager → InputManager → SoundManager → VfxManager → ScreenTransitionManager → SaveService.Load → UI (UIManager.Construct)`
 
 Add new managers as `[SerializeField]` fields on `ManagerController` and pass their dependencies through `Construct()`.
+
+**Scene setup**: `Tools/Pirate/Setup Bootstrap Scene` builds the whole bootstrap in the open scene — `Managers` (all managers + Sonity SoundManager), `UI` canvas (pause/settings/fade), `WorldUI` (floating text), EventSystem, and `Assets/Data/SoundBankSO.asset` / `VfxDataSO.asset` — with every reference wired. It refuses to run if `Managers` already exists.
 
 ### IUpdatable
 
@@ -75,6 +79,26 @@ Nested `Pause()`/`Resume()`, `SetSlowMo()`/`ClearSlowMo()`, `ForceResume()`, plu
 - **SoundManager** wraps Sonity. Call sites use `SoundKey` only; `SoundBankSO` maps `SoundKey → SoundEvent` (Odin flags duplicate/missing keys). Handles master/BGM/SFX volume (PlayerPrefs), SFX spam ducking, and BGM muffle via the exposed `MusicLowpassCutoff`/`MusicVolume` params on `Assets/Audio/GameAudioMixer.mixer`.
 - **VfxManager** pools particle prefabs per `VfxKey` from `VfxDataSO`: one-shot `Play`, attached/manual bodies (`TryAttachBody`/`TrySpawnManual` + `ReleaseAttachedBody`), and trails (`TrySpawnTrail`, `TrySpawnParticleTrail`) that linger after their target is gone. Registers itself as an `IUpdatable` (`Late`).
 - Add new sounds/effects by adding an enum value (explicit int, keep the bands) and wiring it in the SO — never hardcode asset references in code.
+
+### Input
+
+`InputManager` wraps the generated `InputSystem_Actions` (`Assets/InputSystem_Actions.inputactions`, wrapper regenerated into `Assets/Scripts/Input/`). It is an `IUpdatable` (`Early`) that samples polled state (`Move`, `Look`, `CursorPosition`, `Jump`, `Attack`, `LeftClick`, `RightPress`, `Wheel`) and exposes R3 `Subject<Unit>` streams (`JumpPerformed`, `SprintPerformed`, `InteractPerformed`, `EscapePerformed`). `SetGameplayInputEnabled(false)` disables the Player map (used during screen fades).
+
+### Screen transitions
+
+Runtime code requests a fade with `ScreenTransitionManager.Play(onCovered)` or `Play(ScreenTransitionRequest.Escape(onCovered, worldPos))` (iris into a world point via `Assets/Shaders/UI/EscapeTransition`). `ScreenFadePresenter` (UI) listens, blocks input while covered, runs `OnCovered` at full cover, then reveals.
+
+### UI (MVP)
+
+- `UIManager.Construct()` (wired to `ManagerController._ui`) creates presenters and owns their disposal (`DisposableBag`).
+- **Escape routing**: `UIEscapeStack` (modals/overlays) → `UIScreenNavigator` (full-screen pages, `IUIScreen`) → pause toggle.
+- `PauseMenuPresenter` pauses `TimeManager`, muffles BGM; Settings opens as an overlay, Quit exits play mode/app.
+- `SettingsMenuPresenter`: master/BGM/SFX volume (via `SoundManager`), resolution, fullscreen; optional tabs.
+- `UIManager.FloatingText` (`FloatingTextPool`, `IUpdatable`) shows pooled world-space text: `Show(text, color, worldPos)`.
+
+### Save
+
+`ManagerController.Save` (`SaveService`) loads `persistentDataPath/save.json` at boot. Writes go to a temp file then replace, so a crash mid-write never corrupts the save. Add persistent fields to `SaveData` (public fields, JsonUtility); bump `Version` only for breaking changes.
 
 ## Key Third-Party Packages
 

@@ -7,7 +7,9 @@
         "UniTask",
         "R3.Unity",
         "Sonity.Public.Runtime",
-        "Sonity.Internal.Runtime"
+        "Sonity.Internal.Runtime",
+        "Game.Input",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

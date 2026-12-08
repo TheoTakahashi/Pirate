@@ -41,9 +41,12 @@
 ```
 Game.Data (의존 없음)
 Game.Library (의존 없음)
-Game.Runtime → Game.Data, Game.Library
+Game.Input (InputSystem 래퍼 자동 생성 코드, 직접 수정 금지)
+Game.Runtime → Game.Data, Game.Library, Game.Input
 Game.UI → Game.Runtime, Game.Data
 ```
+
+UI는 Runtime 매니저를 `UIManager`의 SerializeField로 받는다. Runtime에서 UI를 참조하지 않는다.
 
 ---
 
@@ -51,7 +54,8 @@ Game.UI → Game.Runtime, Game.Data
 
 ### 부트스트랩
 `ManagerController.Awake()`가 유일한 진입점이다. 매니저를 의존 순서대로 `Construct()`한 뒤 UI 이벤트를 호출한다.
-`TimeManager → UpdateManager → SoundManager → VfxManager → UI`
+`TimeManager → UpdateManager → InputManager → SoundManager → VfxManager → ScreenTransitionManager → SaveService → UI`
+씬 구성은 `Tools/Pirate/Setup Bootstrap Scene` 메뉴로 자동 생성한다.
 새 매니저는 `ManagerController`에 SerializeField로 추가하고 의존성은 `Construct()` 인자로 넘긴다.
 
 ### IUpdatable 패턴
