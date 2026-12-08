@@ -1,7 +1,10 @@
 {
     "name": "Game.Data",
     "rootNamespace": "Game.Data",
-    "references": [],
+    "references": [
+        "Sonity.Public.Runtime",
+        "Sonity.Internal.Runtime"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -51,7 +51,7 @@ Game.UI → Game.Runtime, Game.Data
 
 ### 부트스트랩
 `ManagerController.Awake()`가 유일한 진입점이다. 매니저를 의존 순서대로 `Construct()`한 뒤 UI 이벤트를 호출한다.
-`TimeManager → UpdateManager → UI`
+`TimeManager → UpdateManager → SoundManager → VfxManager → UI`
 새 매니저는 `ManagerController`에 SerializeField로 추가하고 의존성은 `Construct()` 인자로 넘긴다.
 
 ### IUpdatable 패턴
@@ -64,6 +64,13 @@ Game.UI → Game.Runtime, Game.Data
 ```
 
 일시정지(`TimeManager.IsGamePaused`) 중에는 프레임 전체가 스킵되고, 버킷 도중 Pause가 걸리면 남은 호출도 끊긴다.
+
+### 데이터 주도 설계
+튜닝 값과 에셋 참조는 ScriptableObject에 보관한다. 코드에 하드코딩 금지.
+- `SoundBankSO` — `SoundKey` → Sonity `SoundEvent` 매핑
+- `VfxDataSO` — `VfxKey`/`TrailVfxKey`/`ParticleTrailVfxKey` → VFX 프리팹 매핑
+
+새 사운드·이펙트는 enum 값(명시적 int, 대역 유지)을 추가하고 SO에서 연결한다.
 
 ---
 

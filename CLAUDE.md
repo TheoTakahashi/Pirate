@@ -34,9 +34,9 @@ After modifying C# scripts, verify:
 ## Assemblies
 
 ```
-Game.Data (no deps)      — Assets/Scripts/Data: ScriptableObjects, enums, plain data
+Game.Data → Sonity        — Assets/Scripts/Data: ScriptableObjects, enums, plain data
 Game.Library (no deps)   — Assets/Scripts/Library: random, math/vector helpers, debug shapes, editor tools
-Game.Runtime → Game.Data, Game.Library, UniTask, R3
+Game.Runtime → Game.Data, Game.Library, UniTask, R3, Sonity
 Game.UI → Game.Runtime, Game.Data, UGUI, TextMeshPro, UniTask, R3
 ```
 
@@ -48,7 +48,7 @@ Lower-level assemblies must never reference higher-level ones.
 
 `ManagerController` (`[DefaultExecutionOrder(-1)]`, `Awake`) is the single bootstrap entry point. It calls each manager's `Construct()` in dependency order, then invokes the `_ui` UnityEvent:
 
-`TimeManager → UpdateManager → UI`
+`TimeManager → UpdateManager → SoundManager → VfxManager → UI`
 
 Add new managers as `[SerializeField]` fields on `ManagerController` and pass their dependencies through `Construct()`.
 
@@ -69,6 +69,12 @@ public interface IUpdatable {
 ### TimeManager
 
 Nested `Pause()`/`Resume()`, `SetSlowMo()`/`ClearSlowMo()`, `ForceResume()`, plus `GameTime` and `FrameCount` advanced by `UpdateManager`.
+
+### Sound / VFX (enum-keyed, data-driven)
+
+- **SoundManager** wraps Sonity. Call sites use `SoundKey` only; `SoundBankSO` maps `SoundKey → SoundEvent` (Odin flags duplicate/missing keys). Handles master/BGM/SFX volume (PlayerPrefs), SFX spam ducking, and BGM muffle via the exposed `MusicLowpassCutoff`/`MusicVolume` params on `Assets/Audio/GameAudioMixer.mixer`.
+- **VfxManager** pools particle prefabs per `VfxKey` from `VfxDataSO`: one-shot `Play`, attached/manual bodies (`TryAttachBody`/`TrySpawnManual` + `ReleaseAttachedBody`), and trails (`TrySpawnTrail`, `TrySpawnParticleTrail`) that linger after their target is gone. Registers itself as an `IUpdatable` (`Late`).
+- Add new sounds/effects by adding an enum value (explicit int, keep the bands) and wiring it in the SO — never hardcode asset references in code.
 
 ## Key Third-Party Packages
 

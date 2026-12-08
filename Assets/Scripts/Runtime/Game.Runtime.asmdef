@@ -5,7 +5,9 @@
         "Game.Data",
         "Game.Library",
         "UniTask",
-        "R3.Unity"
+        "R3.Unity",
+        "Sonity.Public.Runtime",
+        "Sonity.Internal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
