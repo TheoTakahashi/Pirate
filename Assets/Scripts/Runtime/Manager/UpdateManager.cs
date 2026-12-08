@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Game.Runtime.Manager
 {
-    /// <summary>
-    /// 게임 로직의 단일 프레임 루프. IUpdatable을 UpdateOrder 버킷 순서대로 돌린다.
-    /// 일시정지 중에는 프레임 전체를 건너뛰고, 버킷 도중 Pause가 걸리면 남은 호출도 끊는다.
-    /// </summary>
     public class UpdateManager : MonoBehaviour
     {
         public static UpdateManager Instance { get; private set; }
@@ -52,7 +48,6 @@ namespace Game.Runtime.Manager
 
         void UpdateBucket(HashSet<IUpdatable> bucket, float deltaTime)
         {
-            // OnUpdate 안에서 Register/Unregister가 일어날 수 있어 스냅샷을 돈다.
             _snapshot.Clear();
             _snapshot.AddRange(bucket);
 

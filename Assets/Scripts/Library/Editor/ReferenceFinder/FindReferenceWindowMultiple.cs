@@ -140,7 +140,6 @@ namespace Game.Library.Editor.ReferenceFinder
             result.NoReferences = new ReferenceNoResult[0];
         }
 
-        /// <summary> 폴더 애셋으로부터 Assets로 시작하는 로컬 경로 얻기 </summary>
         public static string GetLocalPath(DefaultAsset folder)
         {
             bool success =
@@ -161,7 +160,6 @@ namespace Game.Library.Editor.ReferenceFinder
             window.Show();
             window.Clear();
         }
-
     }
 }
 

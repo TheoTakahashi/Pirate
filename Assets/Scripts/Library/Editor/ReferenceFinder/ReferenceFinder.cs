@@ -15,7 +15,6 @@ namespace Game.Library.Editor.ReferenceFinder
         private const int MaxAssetsToSearchPerFrame = 400;
         private const int MaxPropsToSearchPerFrame = 600;
 
-        // Extend this list to include asset types which do not include references to other Objects.
         private static readonly string[] ExcludedExtensions =
         {
             ".unity",
@@ -52,7 +51,6 @@ namespace Game.Library.Editor.ReferenceFinder
             {
                 if (m_ObjectsSearchedAsync % MaxPropsToSearchPerFrame == 0)
                 {
-                    // Yield after doing some work so we don't block the main thread too long.
                     yield return null;
                 }
                 ++m_ObjectsSearchedAsync;
@@ -80,7 +78,6 @@ namespace Game.Library.Editor.ReferenceFinder
                         ++numAssetsSearched;
                         if (numAssetsSearched % MaxAssetsToSearchPerFrame == 0)
                         {
-                            // Yield after doing some work so we don't block the main thread too long.
                             yield return null;
                         }
                     }
@@ -108,7 +105,6 @@ namespace Game.Library.Editor.ReferenceFinder
             {
                 if (it.propertyType == SerializedPropertyType.ObjectReference &&
                     referencedObjects.Contains(it.objectReferenceValue))
-                // referencedObjects.Contains(it.objectReferenceValue))
                 {
                     List<SerializedProperty> list;
                     if (!propsContainer[it.objectReferenceValue].TryGetValue(objectToSearch, out list))
@@ -124,8 +120,6 @@ namespace Game.Library.Editor.ReferenceFinder
         public static void FindReferencesAsync(HashSet<Object> referencedObjects, IEnumerable<Object> searchObjects,
             IDictionary<Object, IDictionary<Object, List<SerializedProperty>>> foundReferences, System.Action callback)
         {
-            // We can't use threading because the Unity api is not thread-safe.
-            // The second best thing here to minimize blocking the main thread too much is using a coroutine implementation.
             StopAsyncOperation();
             CleanCachedSerializedObjects();
             m_Coroutine = new EditorCoroutine(
@@ -157,5 +151,4 @@ namespace Game.Library.Editor.ReferenceFinder
             }
         }
     }
-
 }

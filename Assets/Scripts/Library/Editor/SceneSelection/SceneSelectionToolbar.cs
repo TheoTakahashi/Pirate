@@ -11,9 +11,6 @@ using UnityToolbarExtender;
 
 namespace Game.Library.Editor.SceneSelection
 {
-    /// <summary>
-    /// #unitytips: Scene Selection Toolbar - http://diegogiacomelli.com.br/unitytips-scene-selection-toolbar
-    /// </summary>
     [InitializeOnLoad]
     public static class SceneSelectionToolbar
     {

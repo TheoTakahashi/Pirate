@@ -16,7 +16,6 @@ namespace Game.Library.Editor.ReferenceFinder
 
         public void Awake()
         {
-            // 에디터 환경에서만 돌아가야한다
             if (!Application.isEditor)
             {
                 enabled = false;
@@ -66,10 +65,8 @@ namespace Game.Library.Editor.ReferenceFinder
         public static void Pick(GameObject obj)
         {
 #if UNITY_EDITOR
-            // 선택한 객체를 inspector에 띄우기
             UnityEditor.Selection.activeGameObject = obj;
 
-            // hierarchy로 객체 표시
             UnityEditor.EditorGUIUtility.PingObject(obj);
 #endif
         }
@@ -77,9 +74,7 @@ namespace Game.Library.Editor.ReferenceFinder
         public static void Pick(Object obj)
         {
 #if UNITY_EDITOR
-            // 선택한 객체를 inspector에 띄우기
             UnityEditor.Selection.activeObject = obj;
-            // hierarchy로 객체 표시
             UnityEditor.EditorGUIUtility.PingObject(obj);
 #endif
         }
@@ -107,6 +102,5 @@ namespace Game.Library.Editor.ReferenceFinder
             list.Reverse();
             return list;
         }
-
     }
 }

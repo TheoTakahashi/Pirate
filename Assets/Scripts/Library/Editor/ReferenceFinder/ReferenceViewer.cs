@@ -18,7 +18,7 @@ namespace Game.Library.Editor.ReferenceFinder
         private static IDictionary<Object, IDictionary<Object, List<SerializedProperty>>> m_ReferencesList;
 
         private static bool m_TargetingAsset;
-        private static int m_ReferenceFindType; // 0 for scene, 1 for assets
+        private static int m_ReferenceFindType;
         private static Vector2 m_ScrollPosition;
 
         private static GUIStyle m_ReferenceButtonStyle;
@@ -56,13 +56,6 @@ namespace Game.Library.Editor.ReferenceFinder
 
             if (changed)
                 SetReferencedObjects(m_ReferencedObjects.ToArray());
-
-
-            // var referenced = EditorGUILayout.ObjectField(m_ReferencedObject, typeof(Object), true);
-            // if (referenced != m_ReferencedObject)
-            // {
-            // 	SetReferencedObject(referenced);
-            // }
 
             if (m_TargetingAsset)
             {
@@ -118,8 +111,6 @@ namespace Game.Library.Editor.ReferenceFinder
             GUILayout.Space(5);
             GUILayout.Label("References :");
 
-
-
             foreach (var obj in m_ReferencedObjects)
             {
                 EditorGUILayout.LabelField(obj.name);
@@ -149,7 +140,6 @@ namespace Game.Library.Editor.ReferenceFinder
                     if (GUILayout.Button(SearchIcon, m_ReferenceButtonStyle, GUILayout.Height(24), GUILayout.Width(25)))
                     {
                         SetReferencedObjects(new[] { parent });
-                        // SetReferencedObject(parent);
                     }
 
                     EditorGUILayout.EndHorizontal();
@@ -192,8 +182,6 @@ namespace Game.Library.Editor.ReferenceFinder
             var objectToSelect = obj;
             if (PrefabUtility.IsPartOfPrefabAsset(obj))
             {
-                // If the component is nested more than 1 level deep, it will not show up in the
-                // asset browser. So we select the root of the prefab.
                 var objectParent = ((GameObject)obj).transform.parent;
                 if (objectParent != null)
                     objectToSelect = objectParent.root.gameObject;
@@ -269,10 +257,8 @@ namespace Game.Library.Editor.ReferenceFinder
         [MenuItem("GameObject/Reference Viewer", true, -1)]
         private static bool FindReferencesToGameObjectValidation(MenuCommand data)
         {
-            // The context menu item is not greyed out properly for the GameObject context menu.
             if (data.context == null)
             {
-                // Debug.LogWarning("Please select a valid Object to search for references.");
                 return false;
             }
             return true;
@@ -312,8 +298,6 @@ namespace Game.Library.Editor.ReferenceFinder
 
         private static void FindReferencesInScene(List<Object> objs)
         {
-            // FindObjectsOfType does not return inactive objects.
-            // We search through all Components in the scene this way.
             var componentsInScene = Resources.FindObjectsOfTypeAll<Component>()
                 .Where(component => !AssetDatabase.Contains(component));
             HashSet<Object> objSet = new HashSet<Object>(objs);

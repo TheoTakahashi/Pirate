@@ -44,9 +44,9 @@ namespace Game.Library.Editor.ReferenceFinder
         [ReadOnly]
         [PropertyOrder(1)]
         private string 걸린시간;
-#pragma warning disable 0414 // Field is assigned but its value is never used
+#pragma warning disable 0414
         private bool completed;
-#pragma warning restore 0414 // Field is assigned but its value is never used
+#pragma warning restore 0414
         private Color targetColor => target == null ? Color.green : Color.white;
         private Color buttonColor => target == null ? Color.white : Color.green;
 
@@ -76,7 +76,6 @@ namespace Game.Library.Editor.ReferenceFinder
                 EditorUtility.ClearProgressBar();
             }
         }
-
 
         public static GameObject[] GetAllGameObjectPrefabOrScene()
         {
@@ -122,16 +121,13 @@ namespace Game.Library.Editor.ReferenceFinder
 
         private static Object[] GetTargetObjects(Object rootTarget)
         {
-            // 프리팹이라서 프리팹 하나만 검사한다.
             if (rootTarget is GameObject go)
                 return new Object[] { go };
 
-            // 나머지는 에셋이라 서브에셋들을 검사합ㄴ다.
             string path = AssetDatabase.GetAssetPath(rootTarget);
             return AssetDatabase.LoadAllAssetsAtPath(path);
         }
 
-        // https://answers.unity.com/questions/321615/code-to-mimic-find-references-in-scene.html
         private static List<ProjectToHierarchyReferenceResult> FindReferencesTo(Object rootTarget, GameObject[] allObjects)
         {
             EditorUtility.ClearProgressBar();
@@ -163,7 +159,6 @@ namespace Game.Library.Editor.ReferenceFinder
                 var components = go.GetComponents<Component>();
                 foreach (var component in components)
                 {
-                    // 놀랍지만 미싱 레퍼런스 일 때 이렇게 된다.
                     if (component == null)
                         continue;
 
@@ -190,6 +185,5 @@ namespace Game.Library.Editor.ReferenceFinder
 
             return references;
         }
-
     }
 }

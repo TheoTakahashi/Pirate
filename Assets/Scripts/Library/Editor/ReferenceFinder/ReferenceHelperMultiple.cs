@@ -52,7 +52,6 @@ namespace Game.Library.Editor.ReferenceFinder
         }
     }
 
-
     [Serializable]
     public struct ReferenceFindResult
     {
@@ -132,8 +131,6 @@ namespace Game.Library.Editor.ReferenceFinder
 
         public static AssetFindOption option;
 
-        // TargetPath = 어떤 오브젝트들을 검색할지
-        // sourceRootPath = 어디에 있는 애들이 레퍼런스가 있는지
         public ReferenceFindResult Find(
             FileOrFolderPath fileOrFolder,
             string[] sourceRootPath,
@@ -251,6 +248,5 @@ namespace Game.Library.Editor.ReferenceFinder
         {
             return rootPaths.SelectMany(x => ReferenceHelper.FindAllPath(x, option, ignorePaths)).ToArray();
         }
-
     }
 }

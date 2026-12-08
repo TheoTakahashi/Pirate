@@ -10,9 +10,6 @@ namespace Game.Library.Editor.ReferenceFinder
 {
     public class AssetFinder
     {
-        // Path에는 Assets가 포함되지 않아야한다. ex) Art/UI/OutGame/Skin
-        // https://forum.unity.com/threads/how-to-get-list-of-assets-at-asset-path.18898/
-        // ext = png, jpg
         public static IEnumerable<(string fileName, T asset)> FindAllByPath<T>(string path, string ext = "*", bool recursive = true)
             where T : Object
         {

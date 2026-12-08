@@ -26,7 +26,6 @@ namespace Game.Library.Editor.ReferenceFinder
         private Color color => enabled ? Color.green : Color.white;
         private string buttonName => enabled ? "찾기" : "[프리팹] 모드에서 사용하는 걸 추천합니다.";
 
-        // 첨엔 이걸로 하다가 아래 규격이 더 예뻐서 변경
         [LabelText("결과")]
         [HideInInspector]
         [TableList(AlwaysExpanded = true)]
@@ -74,7 +73,6 @@ namespace Game.Library.Editor.ReferenceFinder
             var all = HierarchyReferenceFinder.GetAllGameObjectPrefabOrScene();
             var images = all.SelectMany(x => x.GetComponents<Image>());
             results = new List<Result>();
-            // 이미지마다 아틀라스를 구한다.
             foreach (var image in images)
             {
                 if (image.sprite == null)
@@ -89,7 +87,6 @@ namespace Game.Library.Editor.ReferenceFinder
                 results.Add(result);
             }
 
-            // 아틀라스를 쓰는 이미지 수를 구한다.
             var atlasResults = new List<Result>();
             atlasResults = new List<Result>();
             foreach (var gr in results.GroupBy(x => x.Atlas))
@@ -98,7 +95,6 @@ namespace Game.Library.Editor.ReferenceFinder
                 atlasResults.Add(result);
             }
 
-            // 이미지 + 아틀라스 합쳐서 아틀라스 쓰는 이미지 수 순으로 정렬한다.
             atlasResults = atlasResults.OrderBy(x => x.Count).ToList();
             var index = atlasResults.Select(x => x.Atlas).ToArray();
             var atlasToIndex = index.ToDictionary(x => x, x => IndexOf(index, x));
@@ -107,7 +103,6 @@ namespace Game.Library.Editor.ReferenceFinder
                        orderby (atlasToIndex[x.Atlas], !x.IsAtlas(), x.SpriteName)
                        select x).ToList();
 
-            // 보기에 예쁜 형태로 바꿈.
             result2?.Clear();
             result2 ??= new List<AtlasToSprite>();
             foreach (var gr in results.GroupBy(x => x.Atlas))
@@ -136,8 +131,6 @@ namespace Game.Library.Editor.ReferenceFinder
             return UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage() != null;
         }
 
-
-        // from extensions
         public static string SumAsString<T>(IEnumerable<T> en, string sep = ", ")
         {
             var array = en as T[] ?? en.ToArray();
@@ -156,7 +149,6 @@ namespace Game.Library.Editor.ReferenceFinder
             return builder.ToString();
         }
 
-
         public static TValue GetOrDefault<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> dict, TKey key, TValue defaultValue)
         {
             if (dict.ContainsKey(key))
@@ -164,7 +156,6 @@ namespace Game.Library.Editor.ReferenceFinder
             return defaultValue;
         }
 
-        // IEnumerable용 IndexOf. 성능은 안 좋음
         public static int IndexOf<T>(IEnumerable<T> source, T value)
         {
             if (source == null)
@@ -174,7 +165,7 @@ namespace Game.Library.Editor.ReferenceFinder
             }
 
             int index = 0;
-            var comparer = EqualityComparer<T>.Default; // or pass in as a parameter
+            var comparer = EqualityComparer<T>.Default;
             foreach (T item in source.ToArray())
             {
                 if (comparer.Equals(item, value))
@@ -251,5 +242,4 @@ namespace Game.Library.Editor.ReferenceFinder
 
         public bool IsAtlas() => Count != 0;
     }
-
 }

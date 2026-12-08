@@ -6,10 +6,6 @@ namespace Game.Library.RandomLib
 {
     public static class RandHelper
     {
-        /// <summary>
-        /// n개 원소 중 중복 없이 k개를 균등하게 고른다 (예: 10개 중 3개).
-        /// Fisher–Yates 부분 셔플: i = 0..k-1마다 [i, n)에서 j를 고르고 i↔j 스왑 후 source[indices[i]]를 뽑음 — O(k), 원본 복사 없음.
-        /// </summary>
         public static T[] PickOrThrow<T>(MyRandom random, IReadOnlyList<T> source, int k)
         {
             if (source.Count < k)
@@ -32,10 +28,6 @@ namespace Game.Library.RandomLib
             return result;
         }
 
-        /// <summary>
-        /// 가중치에 비례해 원소 1개를 뽑는다(복원 추출). 음수 가중치는 0으로 취급.
-        /// 가중치 합이 0이면 균등 폴백. 원본 복사 없음 — O(n).
-        /// </summary>
         public static T PickWeightedOrThrow<T>(MyRandom random, IReadOnlyList<T> source, Func<T, float> weightSelector)
         {
             if (source.Count == 0)

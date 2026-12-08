@@ -48,10 +48,8 @@ namespace Game.Library.Editor.ReferenceFinder
             {
                 EditorUtility.ClearProgressBar();
             }
-
         }
 
-        // https://answers.unity.com/questions/321615/code-to-mimic-find-references-in-scene.html
         private static List<(Object obj, Object referenced)> FindReferencesTo(GameObject rootTarget, Object[] allObjects)
         {
             EditorUtility.ClearProgressBar();
@@ -74,7 +72,6 @@ namespace Game.Library.Editor.ReferenceFinder
                         (float)i / allObjects.Length))
                     break;
 
-                // 자식끼리의 참조는 막는다. 외부에서의 의존성이 중요함
                 if (targetGameObjects.Contains(obj))
                     continue;
 
@@ -87,7 +84,6 @@ namespace Game.Library.Editor.ReferenceFinder
                     var components = go.GetComponents<Component>();
                     foreach (var component in components)
                     {
-                        // 놀랍지만 미싱 레퍼런스 일 때 이렇게 된다.
                         if (component == null)
                             continue;
 

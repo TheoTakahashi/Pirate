@@ -19,7 +19,6 @@ namespace Game.Library.Editor.ReferenceFinder
         public string[] CheckAdditional = { };
     }
 
-
     public class ReferenceHelper
     {
         public static string[] FindAllPath(string rootPath, AssetFindOption option, params string[] ignorePaths)
@@ -84,7 +83,6 @@ namespace Game.Library.Editor.ReferenceFinder
             }
         }
 
-
         public static void Find(string rootPath, Object obj, AssetFindOption option)
         {
             var startsAt = DateTime.Now;
@@ -110,8 +108,6 @@ namespace Game.Library.Editor.ReferenceFinder
                 if (!found)
                     Debug.Log($"검색된 레퍼런스가 없습니다. ({obj})", obj);
             });
-
-
         }
     }
 }

@@ -12,6 +12,5 @@ namespace Game.Library
         {
             transform.Rotate(new Vector3(x, y, z) * Time.deltaTime);
         }
-
     }
 }
