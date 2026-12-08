@@ -1,0 +1,56 @@
+---
+description: 싱글톤 Instance는 로컬/필드로 한 번 받아서 재사용. .Instance 직접 반복 금지.
+globs: Assets/Scripts/**/*.cs
+alwaysApply: false
+---
+
+# 싱글톤 Instance 캐시
+
+## 규칙
+
+- `Foo.Instance`를 **여러 번** 직접 쓰지 않는다.
+- 필드 또는 로컬 변수에 **한 번** 할당한 뒤 그 참조로 호출한다.
+- IDE Find References가 `Instance`에 몰려 99+가 되는 것을 막기 위함이다.
+
+## 금지 패턴
+
+```csharp
+// ❌ BAD — Instance를 반복 접근
+void Show()
+{
+    SoundManager.Instance.PlayUIButtonClick();
+    _view.Show(SoundManager.Instance.MasterVolume);
+}
+
+void SetVolume(float v) => SoundManager.Instance.MasterVolume = v;
+```
+
+## 허용 패턴
+
+```csharp
+// ✅ GOOD — 필드에 한 번 캐시
+SoundManager _sound;
+
+public SettingsMenuPresenter(SettingsMenuView view)
+{
+    _sound = SoundManager.Instance;
+    _view.Show(_sound.MasterVolume);
+}
+
+void SetVolume(float v) => _sound.MasterVolume = v;
+```
+
+```csharp
+// ✅ GOOD — 메서드 안에서 여러 번 쓸 때도 로컬로 한 번
+void Tick()
+{
+    var sound = SoundManager.Instance;
+    sound.Play2DSound(SoundKey.UI_Button_Click);
+    sound.PlayBGM(SoundKey.BGM_Village);
+}
+```
+
+## 예외
+
+- 한 줄·한 번만 접근하고 재사용이 없으면 `Xxx.Instance` 직접 호출 허용.
+- 사용자가 명시적으로 다른 패턴을 요청한 경우.

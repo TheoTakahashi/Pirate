@@ -1,0 +1,37 @@
+---
+description: Enum int assign and when to include None = 0
+globs: Assets/Scripts/**/*.cs
+alwaysApply: false
+---
+
+# Enum int assign / None = 0
+
+## Int assign
+
+새 `enum`·멤버에는 **명시적 int 할당**을 한다. Flags는 `1 << n`.
+
+```csharp
+// ✅
+public enum SkillEffectType
+{
+    None = 0,
+    Damage = 1,
+}
+```
+
+## `None = 0`을 두는 조건 (둘 중 하나면 충분)
+
+1. **직렬화한다** — SO/인스펙터 필드에 올라가서, 미할당 기본값이 의미 있는 멤버(옛 0번)로 들어가면 안 될 때.
+2. **`None`이면 early-return하는 방어가 안전성을 높일 때** — 미설정·비활성 상태를 코드로 걸러낼 수 있을 때.
+
+둘 다 해당 없으면 `None`을 억지로 넣지 않는다. (순수 내부 분기용 등)
+
+```csharp
+// ✅ 직렬화 + 미설정 가드
+if (entry.Kind == LevelUpRewardKind.None)
+    return;
+
+// ❌ 의미 없는 None (예: 항상 유효한 내부 전용 플래그)
+```
+
+기존 멤버 값은 바꾸지 않는 것이 기본이다. `None = 0` 삽입으로 밀어야 하면 **에셋 Kind/Type 값도 함께 +1 마이그레이션**한다.

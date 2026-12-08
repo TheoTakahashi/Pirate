@@ -1,0 +1,59 @@
+# AGENTS.md
+
+## 프로젝트 개요
+
+- **프로젝트**: Pirate (기획 미정)
+- **엔진 버전**: Unity 6000.3.11f1 (URP)
+
+---
+
+## 작업 원칙
+
+- 수정 전에 반드시 파일을 먼저 읽는다.
+- 요청된 범위만 변경한다. 불필요한 리팩터링, 코멘트 추가, 기능 확장은 금지.
+- 직렬화된 필드 이름이나 타입을 변경할 경우, 씬/프리팹 재할당이 필요하다는 점을 명시한다.
+- 요청하지 않은 에러 핸들링, fallback, null 체크를 추가하지 않는다.
+
+---
+
+## 코드 작성 규칙 (C# / Unity)
+
+- `private` 한정자는 반드시 생략한다.
+- private 멤버는 underscore prefix를 사용한다: `_rigidbody`, `_moveInput`.
+- nullable이 아닌 타입이나 `GetComponent()` 결과는 null 체크를 하지 않는다.
+- 타입 추론으로 생성자 생략이 가능하면 `new()`를 사용한다: `List<int> list = new()`.
+- awaitable을 반환하는 메서드는 `Async` 접미사를 붙인다.
+- 새 enum 멤버에는 명시적 int를 할당한다.
+- Unity 라이프사이클(`Awake`/`Start`/`OnEnable`/`Update` 등)에 게임 로직·초기화를 넣지 않는다.
+  - 초기화 → `Construct()` (부트스트랩 진입점 하나에서만 `Awake` 사용)
+  - 프레임 로직 → `IUpdatable` + `UpdateManager`
+- 싱글톤 `Xxx.Instance`는 필드/로컬에 한 번 받아 재사용한다.
+- 신규 싱글톤(`static Instance`)은 추가하지 않는다. 주입·SerializeField·기존 매니저 위임을 사용한다.
+
+---
+
+## 폴더/파일 규칙
+
+- UI 코드 구조: **MVP 패턴** (Presenter + View 분리). 이벤트를 구독하는 Presenter는 `IDisposable`로 해제한다.
+- 튜닝 값은 ScriptableObject에 보관한다. 코드에 하드코딩 금지.
+- 어셈블리 의존성 방향을 준수한다. 하위 어셈블리(`Game.Library` 등)가 상위 어셈블리를 참조하지 않는다.
+
+---
+
+## 변경 전/후 확인 체크리스트
+
+- **컴파일 확인**: Unity Console에 error 0
+- **Play Mode smoke test**: 시작/정지 시 에러 없음
+
+---
+
+## 의존성/패키지
+
+| 패키지 | 네임스페이스 | 용도 |
+|--------|-------------|------|
+| DOTween / DOTweenPro | `DG.Tweening` | 애니메이션 트위닝 |
+| Sirenix OdinInspector | `Sirenix.OdinInspector` | 인스펙터 강화 |
+| Sonity | `Sonity` | 사운드 시스템 |
+| AllIn1SpriteShader | — | 2D 스프라이트 셰이더 |
+| R3 (Cysharp) | `R3` | 반응형 스트림 |
+| UniTask (Cysharp) | `Cysharp.Threading.Tasks` | Unity용 async/await |
