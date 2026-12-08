@@ -27,17 +27,48 @@ After modifying C# scripts, verify:
 - **Use `new()`** when the constructor type can be inferred (`List<int> list = new()`)
 - **Async suffix** — methods returning an awaitable (`UniTask` / `UniTask<T>` / `UniTaskVoid` / `Task`) end with `Async`
 - **Explicit enum values** — assign ints explicitly; add `None = 0` when serialized or used as a guard
-- **No Unity lifecycle for game logic** — initialize via `Construct()`, per-frame logic via `IUpdatable` + `UpdateManager` (once those exist)
+- **No Unity lifecycle for game logic** — initialize via `Construct()`, per-frame logic via `IUpdatable` + `UpdateManager`
 - **UI scripts** follow the **MVP pattern** (Presenter + View)
 - **Tuning values** live in ScriptableObjects, not hardcoded
 
 ## Assemblies
 
 ```
-Game.Library (no deps) — Assets/Scripts/Library: random, math/vector helpers, debug shapes, editor tools
+Game.Data (no deps)      — Assets/Scripts/Data: ScriptableObjects, enums, plain data
+Game.Library (no deps)   — Assets/Scripts/Library: random, math/vector helpers, debug shapes, editor tools
+Game.Runtime → Game.Data, Game.Library, UniTask, R3
+Game.UI → Game.Runtime, Game.Data, UGUI, TextMeshPro, UniTask, R3
 ```
 
 Lower-level assemblies must never reference higher-level ones.
+
+## Architecture
+
+### Bootstrap
+
+`ManagerController` (`[DefaultExecutionOrder(-1)]`, `Awake`) is the single bootstrap entry point. It calls each manager's `Construct()` in dependency order, then invokes the `_ui` UnityEvent:
+
+`TimeManager → UpdateManager → UI`
+
+Add new managers as `[SerializeField]` fields on `ManagerController` and pass their dependencies through `Construct()`.
+
+### IUpdatable
+
+Game logic implements `IUpdatable` (and `IFixedUpdatable` for physics ticks) and registers with `UpdateManager` instead of using `MonoBehaviour.Update()`.
+
+```csharp
+public interface IUpdatable {
+    UpdateOrder UpdateOrder { get; }   // Early → Player → Default → Late
+    void OnUpdate(float deltaTime);
+}
+```
+
+- Buckets run in `UpdateOrder` value order; registration changes during a tick are safe (snapshot iteration).
+- While `TimeManager.IsGamePaused`, the whole frame is skipped; a pause raised mid-bucket stops the remaining calls.
+
+### TimeManager
+
+Nested `Pause()`/`Resume()`, `SetSlowMo()`/`ClearSlowMo()`, `ForceResume()`, plus `GameTime` and `FrameCount` advanced by `UpdateManager`.
 
 ## Key Third-Party Packages
 

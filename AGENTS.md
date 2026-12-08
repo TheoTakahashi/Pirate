@@ -36,7 +36,34 @@
 
 - UI 코드 구조: **MVP 패턴** (Presenter + View 분리). 이벤트를 구독하는 Presenter는 `IDisposable`로 해제한다.
 - 튜닝 값은 ScriptableObject에 보관한다. 코드에 하드코딩 금지.
-- 어셈블리 의존성 방향을 준수한다. 하위 어셈블리(`Game.Library` 등)가 상위 어셈블리를 참조하지 않는다.
+- 어셈블리 의존성 방향을 준수한다. 하위 어셈블리가 상위 어셈블리를 참조하지 않는다.
+
+```
+Game.Data (의존 없음)
+Game.Library (의존 없음)
+Game.Runtime → Game.Data, Game.Library
+Game.UI → Game.Runtime, Game.Data
+```
+
+---
+
+## 아키텍처 핵심 패턴
+
+### 부트스트랩
+`ManagerController.Awake()`가 유일한 진입점이다. 매니저를 의존 순서대로 `Construct()`한 뒤 UI 이벤트를 호출한다.
+`TimeManager → UpdateManager → UI`
+새 매니저는 `ManagerController`에 SerializeField로 추가하고 의존성은 `Construct()` 인자로 넘긴다.
+
+### IUpdatable 패턴
+프레임 로직은 `IUpdatable`(물리 틱은 `IFixedUpdatable`)을 구현하고 `UpdateManager`에 등록한다.
+`UpdateOrder`: `Early → Player → Default → Late` 순서로 실행된다.
+
+```csharp
+// 등록: _update.Register(this);
+// 해제: _update.Unregister(this);
+```
+
+일시정지(`TimeManager.IsGamePaused`) 중에는 프레임 전체가 스킵되고, 버킷 도중 Pause가 걸리면 남은 호출도 끊긴다.
 
 ---
 
