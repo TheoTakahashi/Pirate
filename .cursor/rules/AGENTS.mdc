@@ -54,7 +54,7 @@ UI는 Runtime 매니저를 `UIManager`의 SerializeField로 받는다. Runtime�
 
 ### 부트스트랩
 `ManagerController.Awake()`가 유일한 진입점이다. 매니저를 의존 순서대로 `Construct()`한 뒤 UI 이벤트를 호출한다.
-`TimeManager → UpdateManager → InputManager → SoundManager → VfxManager → ScreenTransitionManager → SaveService → UI`
+`TimeManager → UpdateManager → InputManager → SoundManager → VfxManager → ScreenTransitionManager → InteractionSystem → SaveService → UI`
 씬 구성은 `Tools/Pirate/Setup Bootstrap Scene` 메뉴로 자동 생성한다.
 새 매니저는 `ManagerController`에 SerializeField로 추가하고 의존성은 `Construct()` 인자로 넘긴다.
 
@@ -75,6 +75,12 @@ UI는 Runtime 매니저를 `UIManager`의 SerializeField로 받는다. Runtime�
 - `VfxDataSO` — `VfxKey`/`TrailVfxKey`/`ParticleTrailVfxKey` → VFX 프리팹 매핑
 
 새 사운드·이펙트는 enum 값(명시적 int, 대역 유지)을 추가하고 SO에서 연결한다.
+
+### 공용 유틸
+- **상호작용**: `IInteractable`을 구현해 `InteractionSystem.Register`로 등록한다. 플레이어 Transform은 `SetPlayer`로 넘긴다. F 입력은 가장 가까운 대상으로 전달되고, `[F]` 프롬프트가 그 위에 뜬다.
+- **스탯**: `StatBlock<TStatEnum>`. 기본값은 `SetBase`/`AddBase`, 출처가 있는 보정은 `AddModifier`/`RemoveModifiers`로 넣는다.
+- **UI**: `UIManager.Toast.Show(msg)`, `UIManager.FloatingText.Show(...)`, `UIHoverHighlight`/`UIHoverScale`/`UIVerticalGradient`
+- **기타**: `HitFlash`(피격 발광), `RaycastHitBuffer`, `LayerHelper.Mask`, `Tag.Player`. `LayerEnum`은 TagManager와 맞춰 유지한다.
 
 ---
 

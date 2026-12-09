@@ -1,3 +1,4 @@
+using Game.Data;
 using UnityEditor;
 using UnityEngine;
 using UnityToolbarExtender;
@@ -7,8 +8,6 @@ namespace Game.Editor
     [InitializeOnLoad]
     public static class FocusPlayerToolbar
     {
-        const string PlayerTag = "Player";
-
         static FocusPlayerToolbar()
         {
             ToolbarExtender.RightToolbarGUI.Add(OnToolbarGUI);
@@ -16,10 +15,10 @@ namespace Game.Editor
 
         static void FocusOnPlayer()
         {
-            var player = GameObject.FindWithTag(PlayerTag);
+            var player = GameObject.FindWithTag(Tag.Player);
             if (player == null)
             {
-                Debug.LogWarning($"[Focus Player] '{PlayerTag}' 태그가 붙은 오브젝트가 씬에 없습니다.");
+                Debug.LogWarning($"[Focus Player] '{Tag.Player}' 태그가 붙은 오브젝트가 씬에 없습니다.");
                 return;
             }
 

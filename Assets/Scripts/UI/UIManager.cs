@@ -1,3 +1,4 @@
+using Game.Runtime.Interaction;
 using Game.Runtime.Manager;
 using R3;
 using UnityEngine;
@@ -12,11 +13,14 @@ namespace Game.UI
         [SerializeField] SoundManager _sound;
         [SerializeField] InputManager _input;
         [SerializeField] ScreenTransitionManager _transition;
+        [SerializeField] InteractionSystem _interaction;
 
         [Header("Views")]
         [SerializeField] ScreenFadeView _screenFadeView;
         [SerializeField] PauseMenuView _pauseMenuView;
         [SerializeField] SettingsMenuView _settingsMenuView;
+        [SerializeField] ToastView _toastView;
+        [SerializeField] InteractionPromptView _interactionPromptView;
 
         [Header("Floating Text")]
         [SerializeField] FloatingText _floatingTextPrefab;
@@ -30,6 +34,7 @@ namespace Game.UI
         SettingsMenuScreen _settingsMenuScreen;
 
         public FloatingTextPool FloatingText { get; private set; }
+        public ToastPresenter Toast { get; private set; }
         public UIScreenNavigator ScreenNavigator => _screenNavigator;
 
         public void Construct()
@@ -57,7 +62,14 @@ namespace Game.UI
                 })
                 .AddTo(ref _bag);
 
-            FloatingText = new FloatingTextPool(_floatingTextRoot, _floatingTextPrefab, Camera.main.transform);
+            var cameraTransform = Camera.main.transform;
+
+            Toast = new ToastPresenter(_toastView);
+            Toast.AddTo(ref _bag);
+
+            new InteractionPromptPresenter(_interactionPromptView, _interaction, _update, cameraTransform).AddTo(ref _bag);
+
+            FloatingText = new FloatingTextPool(_floatingTextRoot, _floatingTextPrefab, cameraTransform);
             _update.Register(FloatingText);
             Disposable.Create(() =>
                 {

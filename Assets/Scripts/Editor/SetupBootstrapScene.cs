@@ -1,5 +1,6 @@
 using System.Reflection;
 using Game.Data;
+using Game.Runtime.Interaction;
 using Game.Runtime.Manager;
 using Game.UI;
 using TMPro;
@@ -44,6 +45,7 @@ namespace Game.Editor
             var sound = managers.AddComponent<SoundManager>();
             var vfx = managers.AddComponent<VfxManager>();
             var transition = managers.AddComponent<ScreenTransitionManager>();
+            var interaction = managers.AddComponent<InteractionSystem>();
 
             var sonityGo = new GameObject("SonitySoundManager");
             sonityGo.transform.SetParent(managers.transform, false);
@@ -60,8 +62,9 @@ namespace Game.Editor
             Set(controller, "_sound", sound);
             Set(controller, "_vfx", vfx);
             Set(controller, "_transition", transition);
+            Set(controller, "_interaction", interaction);
 
-            var uiManager = BuildUI(time, update, sound, input, transition);
+            var uiManager = BuildUI(time, update, sound, input, transition, interaction);
             EnsureEventSystem();
 
             var uiEvent = (UnityEvent)typeof(ManagerController)
@@ -78,7 +81,7 @@ namespace Game.Editor
         }
 
         static UIManager BuildUI(TimeManager time, UpdateManager update, SoundManager sound, InputManager input,
-            ScreenTransitionManager transition)
+            ScreenTransitionManager transition, InteractionSystem interaction)
         {
             var canvasGo = new GameObject("UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.layer = LayerMask.NameToLayer("UI");
@@ -91,8 +94,9 @@ namespace Game.Editor
 
             var pauseView = BuildPauseMenu(canvasGo.transform);
             var settingsView = BuildSettingsMenu(canvasGo.transform);
+            var toastView = BuildToast(canvasGo.transform);
             var fadeView = BuildScreenFade(canvasGo.transform);
-            var (floatingRoot, floatingPrefab) = BuildFloatingText();
+            var (floatingRoot, floatingPrefab, promptView) = BuildWorldUI();
 
             var uiManager = canvasGo.AddComponent<UIManager>();
             Set(uiManager, "_time", time);
@@ -100,9 +104,12 @@ namespace Game.Editor
             Set(uiManager, "_sound", sound);
             Set(uiManager, "_input", input);
             Set(uiManager, "_transition", transition);
+            Set(uiManager, "_interaction", interaction);
             Set(uiManager, "_screenFadeView", fadeView);
             Set(uiManager, "_pauseMenuView", pauseView);
             Set(uiManager, "_settingsMenuView", settingsView);
+            Set(uiManager, "_toastView", toastView);
+            Set(uiManager, "_interactionPromptView", promptView);
             Set(uiManager, "_floatingTextPrefab", floatingPrefab);
             Set(uiManager, "_floatingTextRoot", floatingRoot);
             return uiManager;
@@ -187,7 +194,52 @@ namespace Game.Editor
             return view;
         }
 
-        static (Transform root, FloatingText prefab) BuildFloatingText()
+        static ToastView BuildToast(Transform parent)
+        {
+            var go = CreateUIObject("Toast", parent);
+            Stretch(go);
+            var group = go.AddComponent<CanvasGroup>();
+
+            var content = CreateUIObject("Content", go.transform);
+            var rect = (RectTransform)content.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -120f);
+            rect.sizeDelta = new Vector2(900f, 90f);
+            var label = content.AddComponent<TextMeshProUGUI>();
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontSize = 48f;
+            label.text = "Toast";
+
+            var view = go.AddComponent<ToastView>();
+            Set(view, "_group", group);
+            Set(view, "_content", rect);
+            Set(view, "_label", label);
+            return view;
+        }
+
+        static InteractionPromptView BuildInteractionPrompt(Transform parent)
+        {
+            var go = CreateUIObject("InteractionPrompt", parent);
+            var moveTarget = CreateUIObject("Root", go.transform);
+            ((RectTransform)moveTarget.transform).sizeDelta = new Vector2(200f, 60f);
+            var group = moveTarget.AddComponent<CanvasGroup>();
+
+            var content = CreateUIObject("Content", moveTarget.transform);
+            Stretch(content);
+            var label = content.AddComponent<TextMeshProUGUI>();
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontSize = 40f;
+            label.text = "[F]";
+
+            var view = go.AddComponent<InteractionPromptView>();
+            Set(view, "_moveTarget", moveTarget.transform);
+            Set(view, "_group", group);
+            Set(view, "_content", content.transform);
+            return view;
+        }
+
+        static (Transform root, FloatingText prefab, InteractionPromptView prompt) BuildWorldUI()
         {
             var canvasGo = new GameObject("WorldUI", typeof(Canvas));
             var canvas = canvasGo.GetComponent<Canvas>();
@@ -204,7 +256,9 @@ namespace Game.Editor
             var floating = template.AddComponent<FloatingText>();
             Set(floating, "_text", text);
             template.SetActive(false);
-            return (canvasGo.transform, floating);
+
+            var prompt = BuildInteractionPrompt(canvasGo.transform);
+            return (canvasGo.transform, floating, prompt);
         }
 
         static void EnsureEventSystem()

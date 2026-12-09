@@ -7,7 +7,8 @@
         "UnityEngine.UI",
         "Unity.TextMeshPro",
         "UniTask",
-        "R3.Unity"
+        "R3.Unity",
+        "DOTween.Modules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

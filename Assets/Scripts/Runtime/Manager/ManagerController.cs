@@ -1,3 +1,4 @@
+using Game.Runtime.Interaction;
 using Game.Runtime.Save;
 using UnityEngine;
 using UnityEngine.Events;
@@ -13,6 +14,7 @@ namespace Game.Runtime.Manager
         [SerializeField] SoundManager _sound;
         [SerializeField] VfxManager _vfx;
         [SerializeField] ScreenTransitionManager _transition;
+        [SerializeField] InteractionSystem _interaction;
         [SerializeField] UnityEvent _ui;
 
         public SaveService Save { get; private set; }
@@ -25,6 +27,7 @@ namespace Game.Runtime.Manager
             _sound.Construct();
             _vfx.Construct(_update);
             _transition.Construct();
+            _interaction.Construct(_update, _input);
             Save = new SaveService();
             Save.Load();
             _ui.Invoke();

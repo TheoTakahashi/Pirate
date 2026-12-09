@@ -38,7 +38,7 @@ Game.Data → Sonity        — Assets/Scripts/Data: ScriptableObjects, enums, p
 Game.Library (no deps)   — Assets/Scripts/Library: random, math/vector helpers, debug shapes, editor tools
 Game.Input → InputSystem  — Assets/Scripts/Input: generated InputSystem_Actions wrapper (do not edit by hand)
 Game.Runtime → Game.Data, Game.Library, Game.Input, InputSystem, UniTask, R3, Sonity
-Game.UI → Game.Runtime, Game.Data, UGUI, TextMeshPro, UniTask, R3
+Game.UI → Game.Runtime, Game.Data, UGUI, TextMeshPro, UniTask, R3, DOTween.Modules
 Assembly-CSharp-Editor    — Assets/Scripts/Editor: editor tools (menu `Tools/Pirate/...`)
 ```
 
@@ -50,11 +50,11 @@ Lower-level assemblies must never reference higher-level ones. `Game.Runtime` ca
 
 `ManagerController` (`[DefaultExecutionOrder(-1)]`, `Awake`) is the single bootstrap entry point. It calls each manager's `Construct()` in dependency order, then invokes the `_ui` UnityEvent:
 
-`TimeManager → UpdateManager → InputManager → SoundManager → VfxManager → ScreenTransitionManager → SaveService.Load → UI (UIManager.Construct)`
+`TimeManager → UpdateManager → InputManager → SoundManager → VfxManager → ScreenTransitionManager → InteractionSystem → SaveService.Load → UI (UIManager.Construct)`
 
 Add new managers as `[SerializeField]` fields on `ManagerController` and pass their dependencies through `Construct()`.
 
-**Scene setup**: `Tools/Pirate/Setup Bootstrap Scene` builds the whole bootstrap in the open scene — `Managers` (all managers + Sonity SoundManager), `UI` canvas (pause/settings/fade), `WorldUI` (floating text), EventSystem, and `Assets/Data/SoundBankSO.asset` / `VfxDataSO.asset` — with every reference wired. It refuses to run if `Managers` already exists.
+**Scene setup**: `Tools/Pirate/Setup Bootstrap Scene` builds the whole bootstrap in the open scene — `Managers` (all managers + Sonity SoundManager), `UI` canvas (pause/settings/toast/fade), `WorldUI` (floating text, interaction prompt), EventSystem, and `Assets/Data/SoundBankSO.asset` / `VfxDataSO.asset` — with every reference wired. It refuses to run if `Managers` already exists.
 
 ### IUpdatable
 
@@ -95,6 +95,21 @@ Runtime code requests a fade with `ScreenTransitionManager.Play(onCovered)` or `
 - `PauseMenuPresenter` pauses `TimeManager`, muffles BGM; Settings opens as an overlay, Quit exits play mode/app.
 - `SettingsMenuPresenter`: master/BGM/SFX volume (via `SoundManager`), resolution, fullscreen; optional tabs.
 - `UIManager.FloatingText` (`FloatingTextPool`, `IUpdatable`) shows pooled world-space text: `Show(text, color, worldPos)`.
+- `UIManager.Toast.Show(message)` queues a top-of-screen toast.
+- Reusable components: `UIHoverHighlight`, `UIHoverScale`, `UIVerticalGradient` (mesh effect).
+
+### Interaction
+
+`InteractionSystem` (on `Managers`, `IUpdatable` Late) picks the nearest registered `IInteractable` within its `PromptRadius` whose `CanInteract` is true, relative to the transform given via `SetPlayer(Transform)`. `InputManager.InteractPerformed` (F / gamepad north) calls `Interact()` on it. `InteractionPromptPresenter` shows a billboarded `[F]` prompt over the current target.
+
+### Stats
+
+`StatBlock<TKey>` (`Game.Runtime.Stat`, `TKey` = a stat enum): base values (`SetBase`/`AddBase`) plus source-tagged modifiers (`AddModifier(stat, amount, source)`, `RemoveModifiers(source)`). `Get` = base + modifier sum; `GetInt`/`ToInt` floor with an epsilon for integer stats.
+
+### Helpers
+
+- `HitFlash` (`Game.Runtime.Vfx`): `Construct(duration, color, intensity)` then `Play()` briefly raises `_EmissionColor` (or `_Brightness`) on child renderers.
+- `RaycastHitBuffer` (shared NonAlloc arrays, 3D and 2D), `LayerHelper.Mask(params LayerEnum[])`, `Tag.Player`. Keep `LayerEnum` in sync with `ProjectSettings/TagManager.asset`.
 
 ### Save
 
